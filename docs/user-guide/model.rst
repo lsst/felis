@@ -241,6 +241,7 @@ The ``columnRefs`` structure in the referencing schema has a hierarchy of keys w
              description: "Custom description"  # Override description
              datatype: "char"  # Override datatype
              length: 50  # Override length
+             ivoa:ucd: "meta.id;meta.main"  # Override IVOA UCD
              tap:principal: 1  # Override TAP principal flag
              tap:column_index: 2  # Override TAP column index
 
@@ -253,6 +254,7 @@ The following fields can be overridden from the original column definition:
 - ``length``: Modify the length constraint
 - ``description``: Provide a different description
 - ``nullable``: Change the nullability constraint
+- ``ivoa:ucd``: Override the IVOA UCD
 - ``tap:principal``: Override the TAP principal flag
 - ``tap:column_index``: Override the TAP column index
 
