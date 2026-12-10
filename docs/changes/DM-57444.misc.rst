@@ -1,0 +1,1 @@
+Removed Python 3.11 from the GitHub CI build matrix.
