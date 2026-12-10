@@ -1,0 +1,1 @@
+Pinned sqlalchemy dependency in ``pyproject.toml`` to match ``requirements.txt``.
