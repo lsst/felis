@@ -99,7 +99,7 @@ The engine can be changed in the table object of the schema by setting ``mysql:e
 PostgreSQL
 ^^^^^^^^^^
 
-PostgreSQL databases can be created similarly by using ``psychopg2`` as the driver and ``postgresql`` as the
+PostgreSQL databases can be created similarly by using ``psycopg2`` as the driver and ``postgresql`` as the
 dialect:
 
 .. code-block:: bash
