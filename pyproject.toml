@@ -33,7 +33,7 @@ dependencies = [
     "numpy",
     "pydantic >=2,<3",
     "pyyaml",
-    "sqlalchemy >=2.0.54,<2.1"
+    "sqlalchemy >=2.0.54,<2.2"
 ]
 requires-python = ">=3.11.0"
 dynamic = ["version"]
