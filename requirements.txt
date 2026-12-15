@@ -7,6 +7,9 @@ jinja2
 lsst-resources @ git+https://github.com/lsst/resources@main
 lsst-utils @ git+https://github.com/lsst/utils@main
 numpy
+psycopg2
 pydantic >=2,<3
+pymysql
 pyyaml
 sqlalchemy >=2.0.54,<2.1 # DM-56242
+testing.postgresql
