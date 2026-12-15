@@ -1,0 +1,2 @@
+Added support for SQLAlchemy 2.1, and added ``postgres`` and ``mysql`` optional dependencies for the database drivers.
+With SQLAlchemy 2.1, PostgreSQL URLs should name the driver, as in ``postgresql+psycopg2://``.
