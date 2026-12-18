@@ -33,7 +33,7 @@ dependencies = [
     "numpy",
     "pydantic >=2,<3",
     "pyyaml",
-    "sqlalchemy >=2.0.54,<2.1"
+    "sqlalchemy >=2.0.54,<2.2"
 ]
 requires-python = ">=3.11.0"
 dynamic = ["version"]
@@ -43,9 +43,12 @@ Homepage = "https://felis.lsst.io"
 Source = "https://github.com/lsst/felis"
 
 [project.optional-dependencies]
+mysql = ["pymysql"]
+postgres = ["psycopg2"]
 test = [
     "beautifulsoup4>=4.12",
-    "pytest >= 3.2"
+    "pytest >= 3.2",
+    "testing.postgresql"
 ]
 dev = [
     "documenteer[guide]<2",

@@ -32,6 +32,7 @@ from felis.datamodel import Schema
 from felis.db.database_context import create_database_context
 from felis.metadata import MetaDataBuilder
 from felis.tap_schema import DataLoader, TableManager
+from felis.tests.postgresql import get_database_url
 
 try:
     from testing.postgresql import Postgresql
@@ -54,7 +55,7 @@ class TestTapSchemaPostgresql(unittest.TestCase):
 
         # Start a PostgreSQL database for testing.
         self.postgresql = Postgresql()
-        url = self.postgresql.url()
+        url = get_database_url(self.postgresql)
         self.engine = create_engine(url)
 
         # Setup a test schema.

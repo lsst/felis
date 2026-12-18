@@ -27,14 +27,31 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 
 from sqlalchemy import text
-from sqlalchemy.engine import Connection, Engine, create_engine
+from sqlalchemy.engine import Connection, Engine, create_engine, make_url
 
 try:
     from testing.postgresql import Postgresql  # type: ignore
 except ImportError:
     Postgresql = None
 
-__all__ = ["TemporaryPostgresInstance", "setup_postgres_test_db"]
+__all__ = ["TemporaryPostgresInstance", "get_database_url", "setup_postgres_test_db"]
+
+
+def get_database_url(server: Postgresql) -> str:
+    """Return the URL of a temporary Postgres server, naming the driver.
+
+    Parameters
+    ----------
+    server
+        The ``testing.postgresql.Postgresql`` instance.
+
+    Returns
+    -------
+    str
+        The connection URL.
+    """
+    url = make_url(server.url()).set(drivername="postgresql+psycopg2")
+    return url.render_as_string(hide_password=False)
 
 
 class TemporaryPostgresInstance:
@@ -67,7 +84,7 @@ class TemporaryPostgresInstance:
         str
             The connection URL.
         """
-        return self._server.url()
+        return get_database_url(self._server)
 
     @property
     def engine(self) -> Engine:
@@ -124,7 +141,7 @@ def setup_postgres_test_db() -> Iterator[TemporaryPostgresInstance]:
         raise unittest.SkipTest("testing.postgresql module not available.")
 
     with Postgresql() as server:
-        engine = create_engine(server.url())
+        engine = create_engine(get_database_url(server))
         instance = TemporaryPostgresInstance(server, engine)
         yield instance
 

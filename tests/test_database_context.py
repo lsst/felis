@@ -40,6 +40,7 @@ from felis.db.database_context import (
     create_database_context,
 )
 from felis.metadata import MetaDataBuilder
+from felis.tests.postgresql import get_database_url
 
 TEST_DIR = os.path.abspath(os.path.dirname(__file__))
 TEST_YAML = os.path.join(TEST_DIR, "data", "sales.yaml")
@@ -154,7 +155,7 @@ class PostgreSQLTestCase(BaseDatabaseContextTest, unittest.TestCase):
         super().setUp()
         self._dialect_name = "postgresql"
         self._postgres = Postgresql()
-        self._engine_url = self._postgres.url()
+        self._engine_url = get_database_url(self._postgres)
 
     def test_missing_schema_name(self):
         """Test that a missing schema name raises an error when using
