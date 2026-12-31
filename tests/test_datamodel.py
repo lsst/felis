@@ -27,6 +27,7 @@ import shutil
 import tempfile
 import unittest
 from collections import defaultdict
+from typing import Any
 
 import yaml
 from lsst.resources import ResourcePath
@@ -1879,6 +1880,26 @@ class ColumnOverridesTestCase(unittest.TestCase):
         self.assertEqual(base_column.nullable, False)
         self.assertEqual(base_column.tap_principal, 1)
         self.assertEqual(base_column.tap_column_index, 100)
+
+    def test_overrides_votable(self) -> None:
+        """Test that overrides of datatype and length update the VOTable
+        attributes which depend on them.
+        """
+        # Attributes of base column, overrides, and expected arraysize, xtype.
+        data: list[tuple[dict[str, Any], dict[str, Any], tuple[str | None, str | None]]] = [
+            ({"datatype": "string", "length": 8}, {"length": 32}, ("32*", None)),
+            ({"datatype": "string", "length": 8}, {"datatype": "char"}, ("8", None)),
+            ({"datatype": "timestamp"}, {"datatype": "double"}, (None, None)),
+            ({"datatype": "double"}, {"datatype": "timestamp"}, ("*", "timestamp")),
+            ({"datatype": "timestamp"}, {"description": "Ref column"}, ("*", "timestamp")),
+            # Explicit value is not changed.
+            ({"datatype": "string", "length": 8, "votable:arraysize": "*"}, {"length": 32}, ("*", None)),
+        ]
+        for base, overrides, expected in data:
+            with self.subTest(base=base, overrides=overrides):
+                column = Column(name="base_column", id="#base_column", description="Base column", **base)
+                column._update_from_overrides(ColumnOverrides(**overrides))
+                self.assertEqual((column.votable_arraysize, column.votable_xtype), expected)
 
     def test_overrides_default(self) -> None:
         """Test that applying the default overrides is a no-op."""

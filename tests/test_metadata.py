@@ -213,6 +213,20 @@ class MetaDataTestCase(unittest.TestCase):
             self.assertEqual(mysql_timestamp.timezone, False)
             self.assertEqual(mysql_timestamp.fsp, precision)
 
+    def test_numeric_variant(self) -> None:
+        """Test that precision and scale of a variant type are kept."""
+        for override, expected in {"NUMERIC(10)": (10, None), "NUMERIC(10, 2)": (10, 2)}.items():
+            column = dm.Column(
+                **{
+                    "name": "numeric_test",
+                    "id": "#numeric_test",
+                    "datatype": "double",
+                    "postgresql:datatype": override,
+                }
+            )
+            numeric = get_datatype_with_variants(column)._variant_mapping["postgresql"]
+            self.assertEqual((numeric.precision, numeric.scale), expected)
+
     def test_ignore_constraints(self) -> None:
         """Test that constraints are not created when the
         ``ignore_constraints`` flag is set on the metadata builder.
