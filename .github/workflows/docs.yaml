@@ -17,6 +17,9 @@ name: Build and upload documentation
   release:
     types: [published]
 
+permissions:
+  contents: read
+
 jobs:
   docs:
 
@@ -24,15 +27,16 @@ jobs:
     timeout-minutes: 10
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0  # full history for setuptools_scm
+          persist-credentials: false
 
       - name: Install Graphviz
         run: sudo apt-get install graphviz
 
       - name: Run tox
-        uses: lsst-sqre/run-tox@v1
+        uses: lsst-sqre/run-tox@e6a58bead3e6e08ec59381fc12c2287a0a8733fb  # v1.4.6
         with:
           python-version: "3.12"
           tox-envs: "docs"
@@ -45,7 +49,7 @@ jobs:
       # version clutter in the docs and failures when a PR doesn't have access
       # to secrets.
       - name: Upload to LSST the Docs
-        uses: lsst-sqre/ltd-upload@v1
+        uses: lsst-sqre/ltd-upload@2c4313f6af632f227d98161d27df9541464ddca7  # v1.2.4
         with:
           project: "felis"
           dir: "docs/_build/html"
