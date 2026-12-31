@@ -426,6 +426,19 @@ class Column(BaseObject):
             raise ValueError("Precision is only valid for timestamp columns")
         return self
 
+    @staticmethod
+    def _default_votable_arraysize(datatype: str | None, length: int | None) -> str | None:
+        """Return ``votable_arraysize`` implied by datatype and length."""
+        if length is not None and length > 1:
+            # Following the IVOA standard, arraysize of 1 is disallowed
+            if datatype == "char":
+                return str(length)
+            elif datatype in ("string", "unicode", "binary"):
+                return f"{length}*"
+        elif datatype in ("timestamp", "text"):
+            return "*"
+        return None
+
     @model_validator(mode="before")
     @classmethod
     def check_votable_arraysize(cls, values: dict[str, Any], info: ValidationInfo) -> dict[str, Any]:
@@ -457,24 +470,19 @@ class Column(BaseObject):
         if arraysize is None:
             length = values.get("length", None)
             datatype = values.get("datatype")
-            if length is not None and length > 1:
-                # Following the IVOA standard, arraysize of 1 is disallowed
-                if datatype == "char":
-                    arraysize = str(length)
-                elif datatype in ("string", "unicode", "binary"):
-                    if context.get("force_unbounded_arraysize", False):
-                        arraysize = "*"
-                        logger.debug(
-                            "Forced VOTable's 'arraysize' to '*' on column '%s' with datatype "
-                            "'%s' and length '%s'",
-                            values["name"],
-                            values["datatype"],
-                            length,
-                        )
-                    else:
-                        arraysize = f"{length}*"
-            elif datatype in ("timestamp", "text"):
+            arraysize = cls._default_votable_arraysize(datatype, length)
+            if (
+                arraysize is not None
+                and datatype in ("string", "unicode", "binary")
+                and context.get("force_unbounded_arraysize", False)
+            ):
                 arraysize = "*"
+                logger.debug(
+                    "Forced VOTable's 'arraysize' to '*' on column '%s' with datatype '%s' and length '%s'",
+                    values["name"],
+                    values["datatype"],
+                    length,
+                )
             if arraysize is not None:
                 values["votable:arraysize"] = arraysize
                 logger.debug(
@@ -563,11 +571,25 @@ class Column(BaseObject):
         Using ``model_fields_set`` allows updating only the fields that are
         explicitly set in the `overrides` object. This prevents overwriting
         existing column attributes which were not explicitly provided.
+
+        The ``votable_arraysize`` and ``votable_xtype`` attributes are updated
+        to match the new datatype and length, unless they differ from the
+        defaults for the original column.
         """
         if overrides.model_fields_set:
             logger.debug("Applying overrides to column '%s': %s", self.id, overrides.model_fields_set)
+            default_arraysize = self._default_votable_arraysize(self.datatype, self.length)
+            has_default_arraysize = self.votable_arraysize == default_arraysize
+            if self.datatype == DataType.timestamp and self.votable_xtype == "timestamp":
+                self.votable_xtype = None
+
             for field in overrides.model_fields_set:
                 setattr(self, field, getattr(overrides, field))
+
+            if has_default_arraysize:
+                self.votable_arraysize = self._default_votable_arraysize(self.datatype, self.length)
+            if self.datatype == DataType.timestamp and self.votable_xtype is None:
+                self.votable_xtype = "timestamp"
 
 
 class Constraint(BaseObject):

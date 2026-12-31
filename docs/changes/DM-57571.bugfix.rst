@@ -1,0 +1,2 @@
+Column overrides in resources that change the ``length`` or ``datatype`` now also update the VOTable ``arraysize`` and ``xtype`` that follow from them, unless an explicit ``arraysize`` was given.
+Overrides of a type for one database, such as ``NUMERIC(10,2)``, keep their precision and scale.

@@ -89,8 +89,10 @@ def _get_column_variant_override(field_name: str) -> str:
     return _COLUMN_VARIANT_OVERRIDES[field_name]
 
 
-_length_regex = re.compile(r"\((\d+)\)")
-"""A regular expression that is looking for numbers within parentheses."""
+_length_regex = re.compile(r"\((\d+(?:\s*,\s*\d+)*)\)")
+"""A regular expression that is looking for one or more comma-separated numbers
+within parentheses.
+"""
 
 
 def _process_variant_override(dialect_name: str, variant_override_str: str) -> types.TypeEngine:
